@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&display=swap');
+
+/* Cabinet Grotesk — dari Fontshare (free) */
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700&display=swap');
+}
+
+@layer base {
+  body {
+    @apply font-body bg-cream-100 text-matcha-900 antialiased;
+  }
+}
+
+@layer components {
+  .section { @apply hidden; }
+  .section.active { @apply block; animation: rise 0.35s ease; }
+}
+
+@layer utilities {
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+  }
+  @keyframes steam {
+    0%, 100% { opacity: 0; transform: translateY(0) scaleX(1); }
+    50%       { opacity: 1; transform: translateY(-8px) scaleX(1.2); }
+  }
+}

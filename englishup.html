@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EnglishUp — Learn English, Naturally</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['"Cormorant Garamond"', 'serif'],
+        body:    ['"Outfit"', 'sans-serif'],
+        mono:    ['"DM Mono"', 'monospace'],
+      },
+      colors: {
+        matcha: {
+          50:  '#f0f5eb', 100: '#daeacc', 200: '#b5d49e',
+          300: '#8cba6e', 400: '#6aa047', 500: '#528233',
+          600: '#3e6526', 700: '#2f4e1c', 800: '#223914', 900: '#18280e',
+        },
+        cream: {
+          50: '#fdfcf9', 100: '#faf6ee', 200: '#f3ead8',
+          300: '#e9ddc3', 400: '#dacfac',
+        },
+        gold: '#c5a35e', bark: '#7a5c3a', rust: '#9b4f2e', stone: '#7a7060',
+      },
+    },
+  },
+}
+</script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Outfit', sans-serif; background: #faf6ee; color: #18280e; min-height: 100vh; }
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  }
+  .sec { display: none; }
+  .sec.on { display: block; animation: rise 0.34s ease both; }
+  @keyframes rise { from { opacity:0; transform:translateY(13px); } to { opacity:1; transform:translateY(0); } }
+  .serif { font-family: 'Cormorant Garamond', serif; }
+  .mono  { font-family: 'DM Mono', monospace; }
+
+  .nav-btn {
+    background: transparent; border: none; color: #b5d49e;
+    padding: 5px 11px; font-family: 'Outfit', sans-serif;
+    font-size: 0.78rem; font-weight: 500; cursor: pointer;
+    border-radius: 2px; letter-spacing: 0.04em;
+    border-bottom: 2px solid transparent; transition: color 0.18s;
+  }
+  .nav-btn:hover { color: #faf6ee; }
+  .nav-btn.act { color: #faf6ee; border-bottom-color: #c5a35e; }
+
+  /* game opts */
+  .opt-btn {
+    background: #f3ead8; border: 1.5px solid #e9ddc3; color: #2f4e1c;
+    border-radius: 4px; padding: 11px 14px;
+    font-family: 'Outfit', sans-serif; font-size: 0.87rem;
+    cursor: pointer; text-align: left; width: 100%;
+    transition: border-color 0.14s, background 0.14s; display: block;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: #52823370; background: #daeacc40; }
+  .opt-btn.correct { border-color: #52823370; background: #daeacc60; color: #2f4e1c; font-weight: 500; }
+  .opt-btn.wrong   { border-color: #9b4f2e70; background: #fde8e050; color: #9b4f2e; }
+  .opt-btn:disabled { cursor: not-allowed; }
+
+  /* word chips */
+  .chip {
+    background: #e9ddc3; border: 1px solid #dacfac; color: #3e6526;
+    border-radius: 3px; padding: 4px 11px; font-size: 0.82rem;
+    cursor: pointer; transition: background 0.13s; display: inline-block;
+  }
+  .chip:hover { background: #b5d49e50; }
+  .chip.placed { background: #3e6526; color: #faf6ee; border-color: #3e6526; }
+  .chip.ghost  { opacity: 0.2; cursor: default; pointer-events: none; }
+
+  /* tense tabs */
+  .t-tab {
+    background: transparent; border: 1px solid #e9ddc3;
+    color: #528233; padding: 6px 14px; font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; cursor: pointer; border-radius: 2px;
+    transition: all 0.14s; letter-spacing: 0.04em;
+  }
+  .t-tab:hover { color: #2f4e1c; border-color: #8cba6e; }
+  .t-tab.act { background: #3e6526; color: #faf6ee; border-color: #3e6526; }
+
+  /* game tabs */
+  .g-tab {
+    background: transparent; border: 1px solid rgba(255,255,255,0.13);
+    color: #b5d49e; padding: 5px 13px; font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; cursor: pointer; border-radius: 2px;
+    transition: all 0.14s; letter-spacing: 0.04em;
+  }
+  .g-tab:hover { color: #faf6ee; }
+  .g-tab.act { background: #b5d49e; color: #18280e; border-color: #b5d49e; }
+
+  /* level btns */
+  .lvl-btn {
+    background: #f3ead8; border: 1.5px solid #e9ddc3; color: #528233;
+    border-radius: 4px; padding: 8px 14px; font-family: 'Outfit', sans-serif;
+    font-size: 0.82rem; cursor: pointer; transition: all 0.14s;
+  }
+  .lvl-btn:hover:not(:disabled) { border-color: #8cba6e; background: #daeacc40; }
+  .lvl-btn.act { background: #3e6526; color: #faf6ee; border-color: #3e6526; }
+  .lvl-btn:disabled { background: #e9ddc3; color: #b0a88a; border-color: #e0d6bf; cursor: not-allowed; opacity: 0.6; }
+
+  /* fill input */
+  .fill-inp {
+    width: 100%; padding: 10px 13px;
+    border: 1.5px solid #e9ddc3; border-radius: 4px;
+    background: #fdfcf9; font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem; color: #18280e; outline: none;
+    transition: border-color 0.14s;
+  }
+  .fill-inp:focus { border-color: #6aa047; }
+
+  .hero-illo { animation: bob 5s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #f3ead8; }
+  ::-webkit-scrollbar-thumb { background: #8cba6e50; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 bg-matcha-800 border-b-2 border-gold h-14 flex items-center justify-between px-7">
+  <button onclick="go('home')" class="flex items-center gap-2.5">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="2" y="3" width="16" height="20" rx="2" fill="#b5d49e" opacity="0.25"/>
+      <rect x="2" y="3" width="16" height="20" rx="2" stroke="#b5d49e" stroke-width="1.5"/>
+      <line x1="6" y1="9"  x2="14" y2="9"  stroke="#b5d49e" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="6" y1="13" x2="14" y2="13" stroke="#b5d49e" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="6" y1="17" x2="11" y2="17" stroke="#b5d49e" stroke-width="1.3" stroke-linecap="round"/>
+      <line x1="20" y1="6" x2="24" y2="19" stroke="#c5a35e" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="22.5" cy="21" r="1.5" fill="#c5a35e"/>
+    </svg>
+    <span class="serif text-cream-100 text-xl font-semibold tracking-wide">LUNAVOX</span>
+  </button>
+  <div class="flex gap-0.5">
+    <button onclick="go('home')"    id="nb-home"    class="nav-btn act">Home</button>
+    <button onclick="go('intro')"   id="nb-intro"   class="nav-btn">Intro</button>
+    <button onclick="go('tips')"    id="nb-tips"    class="nav-btn">Tips</button>
+    <button onclick="go('figures')" id="nb-figures" class="nav-btn">Figures</button>
+    <button onclick="go('learn')"   id="nb-learn"   class="nav-btn">Learn</button>
+    <button onclick="go('game')"    id="nb-game"    class="nav-btn">Game</button>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════ HOME ══════════════════════ -->
+<div id="home" class="sec on">
+  <div class="bg-matcha-800 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-96 h-96 rounded-full bg-matcha-700 opacity-30 -translate-y-1/3 translate-x-1/4"></div>
+    <div class="absolute bottom-0 left-12 w-48 h-48 rounded-full bg-matcha-600 opacity-10"></div>
+    <div class="max-w-5xl mx-auto px-8 pt-16 pb-4 grid grid-cols-2 gap-10 items-center relative z-10">
+      <div>
+        <span class="mono text-gold text-xs tracking-widest uppercase mb-4 block">✦ English Learning Platform</span>
+        <h1 class="serif text-cream-100 text-5xl font-bold leading-tight mb-4">
+          Speak the<br/>world's language<br/><em class="text-matcha-300 not-italic">with confidence</em>
+        </h1>
+        <p class="text-matcha-200 text-sm leading-relaxed font-light mb-8 max-w-sm">
+          Grammar, vocabulary, tenses, tips — all in one place. Learn the material first, then test yourself with interactive games.
+        </p>
+        <div class="flex gap-3 flex-wrap">
+          <button onclick="go('learn')" class="bg-matcha-300 text-matcha-900 text-sm font-semibold px-6 py-3 rounded-sm hover:bg-cream-100 transition-colors tracking-wide">
+            Start Learning →
+          </button>
+          <button onclick="go('game')" class="border border-matcha-500 text-matcha-200 text-sm px-6 py-3 rounded-sm hover:border-matcha-300 hover:text-cream-100 transition-all">
+            Play Game
+          </button>
+        </div>
+      </div>
+      <div class="flex justify-center items-center pb-8">
+        <svg class="hero-illo" width="280" height="220" viewBox="0 0 280 220" fill="none">
+          <ellipse cx="140" cy="190" rx="110" ry="12" fill="#1a2f10" opacity="0.3"/>
+          <path d="M140 40 Q80 50 50 80 L50 175 Q80 148 140 155 Z" fill="#daeacc" stroke="#b5d49e" stroke-width="1.5"/>
+          <path d="M140 40 Q200 50 230 80 L230 175 Q200 148 140 155 Z" fill="#f0f5eb" stroke="#b5d49e" stroke-width="1.5"/>
+          <line x1="140" y1="40" x2="140" y2="155" stroke="#8cba6e" stroke-width="2.5"/>
+          <line x1="72"  y1="95"  x2="128" y2="89"  stroke="#8cba6e" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+          <line x1="70"  y1="108" x2="126" y2="102" stroke="#8cba6e" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+          <line x1="69"  y1="121" x2="125" y2="115" stroke="#8cba6e" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+          <line x1="68"  y1="134" x2="118" y2="129" stroke="#8cba6e" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+          <line x1="152" y1="89"  x2="208" y2="95"  stroke="#6aa047" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          <line x1="154" y1="102" x2="210" y2="108" stroke="#6aa047" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          <line x1="155" y1="115" x2="211" y2="121" stroke="#6aa047" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          <line x1="157" y1="128" x2="207" y2="133" stroke="#6aa047" stroke-width="1.2" stroke-linecap="round" opacity="0.3"/>
+          <text x="68"  y="82"  font-family="Cormorant Garamond,serif" font-size="13" fill="#3e6526" font-weight="700" opacity="0.9">A</text>
+          <text x="88"  y="74"  font-family="Cormorant Garamond,serif" font-size="11" fill="#528233" font-weight="600" opacity="0.7">B</text>
+          <text x="105" y="80"  font-family="Cormorant Garamond,serif" font-size="14" fill="#3e6526" font-weight="700" opacity="0.8">C</text>
+          <text x="155" y="78"  font-family="Cormorant Garamond,serif" font-size="14" fill="#2f4e1c" font-weight="700" opacity="0.9">D</text>
+          <text x="176" y="72"  font-family="Cormorant Garamond,serif" font-size="11" fill="#3e6526" font-weight="600" opacity="0.7">E</text>
+          <text x="196" y="80"  font-family="Cormorant Garamond,serif" font-size="13" fill="#528233" font-weight="700" opacity="0.8">F</text>
+          <g transform="rotate(-30 230 50)">
+            <rect x="218" y="22" width="10" height="38" rx="1.5" fill="#c5a35e"/>
+            <polygon points="218,60 228,60 223,72" fill="#e8c97a"/>
+            <polygon points="220,68 226,68 223,72" fill="#3e6526"/>
+            <rect x="218" y="22" width="10" height="7" rx="1" fill="#a08040"/>
+          </g>
+          <text x="42"  y="65"  font-size="10" fill="#c5a35e" opacity="0.7">✦</text>
+          <text x="232" y="55"  font-size="8"  fill="#b5d49e" opacity="0.6">✦</text>
+          <text x="150" y="30"  font-size="7"  fill="#c5a35e" opacity="0.5">✦</text>
+        </svg>
+      </div>
+    </div>
+    <div class="h-14 bg-cream-100" style="clip-path:ellipse(56% 100% at 50% 100%)"></div>
+  </div>
+
+  <div class="bg-cream-200 border-y border-cream-300">
+    <div class="max-w-4xl mx-auto grid grid-cols-4">
+      <div class="py-5 px-6 text-center border-r border-cream-300">
+        <span class="serif text-matcha-600 text-3xl font-bold block">1.5B+</span>
+        <span class="mono text-stone text-xs tracking-widest uppercase mt-1 block">Global Speakers</span>
+      </div>
+      <div class="py-5 px-6 text-center border-r border-cream-300">
+        <span class="serif text-matcha-600 text-3xl font-bold block">67</span>
+        <span class="mono text-stone text-xs tracking-widest uppercase mt-1 block">Official Nations</span>
+      </div>
+      <div class="py-5 px-6 text-center border-r border-cream-300">
+        <span class="serif text-matcha-600 text-3xl font-bold block">#1</span>
+        <span class="mono text-stone text-xs tracking-widest uppercase mt-1 block">Language of the Web</span>
+      </div>
+      <div class="py-5 px-6 text-center">
+        <span class="serif text-matcha-600 text-3xl font-bold block">4</span>
+        <span class="mono text-stone text-xs tracking-widest uppercase mt-1 block">Tense Topics + Game</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-8 py-14">
+    <div class="flex items-center gap-4 mb-8">
+      <div class="flex-1 h-px bg-matcha-200"></div>
+      <span class="mono text-matcha-500 text-xs tracking-widest uppercase">what's inside</span>
+      <div class="flex-1 h-px bg-matcha-200"></div>
+    </div>
+    <div class="grid grid-cols-3 grid-rows-2 gap-3">
+      <!-- Big card — Learn -->
+      <div onclick="go('learn')" class="col-span-1 row-span-2 bg-matcha-800 rounded-sm p-7 cursor-pointer group relative overflow-hidden hover:-translate-y-1 transition-transform duration-200">
+        <div class="absolute inset-0 opacity-5" style="background:radial-gradient(circle at 70% 20%, #b5d49e, transparent 65%)"></div>
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" class="mb-5">
+          <rect x="4" y="4" width="24" height="30" rx="2" fill="#b5d49e" opacity="0.15" stroke="#b5d49e" stroke-width="1.5"/>
+          <line x1="9" y1="13" x2="23" y2="13" stroke="#b5d49e" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="9" y1="18" x2="23" y2="18" stroke="#b5d49e" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="9" y1="23" x2="18" y2="23" stroke="#b5d49e" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="34" cy="34" r="8" fill="#c5a35e" opacity="0.2" stroke="#c5a35e" stroke-width="1.3"/>
+          <text x="30.5" y="38" font-family="DM Mono,monospace" font-size="9" fill="#c5a35e" font-weight="500">T</text>
+        </svg>
+        <h3 class="serif text-cream-100 text-xl font-bold mb-2">Tense Lessons</h3>
+        <p class="text-matcha-300 text-xs leading-relaxed font-light mb-5">Pelajari 4 tense paling penting dengan rumus, contoh kalimat, dan soal latihan per level. Baca dulu, baru main!</p>
+        <div class="mono text-matcha-400 text-xs space-y-1.5">
+          <p>→ Simple Present</p>
+          <p>→ Simple Past</p>
+          <p>→ Simple Future</p>
+          <p>→ Present Continuous</p>
+        </div>
+        <span class="mt-6 block text-gold mono text-xs group-hover:translate-x-1 transition-transform duration-200">Buka materi →</span>
+      </div>
+      <!-- Game -->
+      <div onclick="go('game')" class="bg-cream-100 border border-cream-300 rounded-sm p-5 cursor-pointer hover:border-matcha-300 hover:-translate-y-0.5 transition-all duration-200 group">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" class="mb-3">
+          <rect x="2" y="9" width="28" height="17" rx="8" fill="#b5d49e" opacity="0.2" stroke="#6aa047" stroke-width="1.3"/>
+          <line x1="10" y1="17" x2="10" y2="17" stroke="#528233" stroke-width="2" stroke-linecap="round"/>
+          <line x1="8" y1="17" x2="12" y2="17" stroke="#528233" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="10" y1="15" x2="10" y2="19" stroke="#528233" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="22" cy="15" r="1.5" fill="#528233" opacity="0.7"/>
+          <circle cx="25" cy="18" r="1.5" fill="#528233" opacity="0.7"/>
+          <circle cx="19" cy="18" r="1.5" fill="#528233" opacity="0.7"/>
+        </svg>
+        <h3 class="serif text-matcha-800 text-base font-bold mb-1.5">Test Yourself</h3>
+        <p class="text-stone text-xs leading-relaxed">Quiz vocab, picture guessing, sentence builder — 3 mode game dengan sistem poin dan streak.</p>
+        <span class="text-matcha-500 mono text-xs mt-3 block group-hover:translate-x-0.5 transition-transform">Play now →</span>
+      </div>
+      <!-- Intro -->
+      <div onclick="go('intro')" class="bg-cream-100 border border-cream-300 rounded-sm p-5 cursor-pointer hover:border-matcha-300 hover:-translate-y-0.5 transition-all duration-200 group">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" class="mb-3">
+          <rect x="3" y="2" width="18" height="24" rx="2" fill="#b5d49e" opacity="0.2" stroke="#6aa047" stroke-width="1.4"/>
+          <line x1="7" y1="9"  x2="17" y2="9"  stroke="#528233" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="7" y1="13" x2="17" y2="13" stroke="#528233" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="7" y1="17" x2="13" y2="17" stroke="#528233" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="25" cy="25" r="6" fill="#daeacc" stroke="#6aa047" stroke-width="1.3"/>
+          <text x="22.5" y="28.5" font-family="Outfit" font-size="8" fill="#3e6526" font-weight="600">i</text>
+        </svg>
+        <h3 class="serif text-matcha-800 text-base font-bold mb-1.5">Introduction</h3>
+        <p class="text-stone text-xs leading-relaxed">Grammar basics, tenses, 4 skills, dan CEFR levels — explained simply.</p>
+        <span class="text-matcha-500 mono text-xs mt-3 block group-hover:translate-x-0.5 transition-transform">Read →</span>
+      </div>
+      <!-- Tips -->
+      <div onclick="go('tips')" class="bg-cream-100 border border-cream-300 rounded-sm p-5 cursor-pointer hover:border-matcha-300 hover:-translate-y-0.5 transition-all duration-200 group">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" class="mb-3">
+          <circle cx="16" cy="13" r="8" fill="#daeacc" stroke="#6aa047" stroke-width="1.4"/>
+          <line x1="16" y1="23" x2="16" y2="28" stroke="#6aa047" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="13" y1="27" x2="19" y2="27" stroke="#6aa047" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="16" y1="10" x2="16" y2="15" stroke="#3e6526" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="16" cy="17.5" r="1" fill="#3e6526"/>
+        </svg>
+        <h3 class="serif text-matcha-800 text-base font-bold mb-1.5">Learning Tips</h3>
+        <p class="text-stone text-xs leading-relaxed">10 strategi belajar bahasa Inggris yang terbukti efektif dan cepat.</p>
+        <span class="text-matcha-500 mono text-xs mt-3 block group-hover:translate-x-0.5 transition-transform">Read →</span>
+      </div>
+      <!-- Figures -->
+      <div onclick="go('figures')" class="bg-cream-100 border border-cream-300 rounded-sm p-5 cursor-pointer hover:border-matcha-300 hover:-translate-y-0.5 transition-all duration-200 group">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" class="mb-3">
+          <circle cx="11" cy="11" r="5" fill="#daeacc" stroke="#6aa047" stroke-width="1.3"/>
+          <circle cx="22" cy="9"  r="4" fill="#b5d49e" opacity="0.5" stroke="#6aa047" stroke-width="1.2"/>
+          <path d="M2 26 Q2 19 11 19 Q20 19 20 26" stroke="#528233" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          <path d="M20 22 Q20 17 26 17 Q31 17 31 22" stroke="#8cba6e" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+        </svg>
+        <h3 class="serif text-matcha-800 text-base font-bold mb-1.5">Notable Figures</h3>
+        <p class="text-stone text-xs leading-relaxed">Tokoh-tokoh dunia yang hidupnya berubah karena bahasa Inggris.</p>
+        <span class="text-matcha-500 mono text-xs mt-3 block group-hover:translate-x-0.5 transition-transform">Meet them →</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════ INTRO ══════════════════════ -->
+<div id="intro" class="sec">
+  <div class="max-w-4xl mx-auto px-8 py-12">
+    <div class="flex items-end justify-between border-b border-cream-300 pb-5 mb-8">
+      <div>
+        <span class="mono text-matcha-500 text-xs tracking-widest uppercase block mb-2">Chapter 01</span>
+        <h2 class="serif text-matcha-800 text-4xl font-bold leading-tight">English<br/>Introduction</h2>
+      </div>
+      <p class="text-stone text-xs max-w-xs text-right leading-relaxed">A solid foundation starts with the right understanding — know the language before you speak it.</p>
+    </div>
+    <div class="bg-matcha-800 rounded-sm p-8 mb-6 relative overflow-hidden">
+      <svg class="absolute right-6 top-1/2 -translate-y-1/2 opacity-10" width="120" height="120" viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="60" r="50" stroke="#b5d49e" stroke-width="2"/>
+        <ellipse cx="60" cy="60" rx="25" ry="50" stroke="#b5d49e" stroke-width="1.5"/>
+        <line x1="10" y1="60" x2="110" y2="60" stroke="#b5d49e" stroke-width="1.5"/>
+        <line x1="60" y1="10" x2="60" y2="110" stroke="#b5d49e" stroke-width="1"/>
+        <ellipse cx="60" cy="60" rx="50" ry="20" stroke="#b5d49e" stroke-width="1"/>
+      </svg>
+      <h3 class="serif text-matcha-200 text-xl font-semibold mb-2">Why English Matters</h3>
+      <p class="text-matcha-300 text-sm leading-relaxed max-w-2xl font-light">
+        English is the world's bridge language. Over <span class="text-gold font-medium">1.5 billion people</span> use it daily — in workplaces, across the internet, in scientific research, and international diplomacy. From scholarship applications to multinational careers, from understanding <span class="text-gold font-medium">90% of digital content</span> to traveling the world with confidence — it all starts here.
+      </p>
+    </div>
+    <div class="grid grid-cols-4 gap-2 mb-8">
+      <div class="bg-cream-200 border border-cream-300 rounded-sm py-4 text-center"><span class="serif text-matcha-600 text-2xl font-bold block">1.5B</span><span class="mono text-stone text-xs">Total Users</span></div>
+      <div class="bg-cream-200 border border-cream-300 rounded-sm py-4 text-center"><span class="serif text-matcha-600 text-2xl font-bold block">67</span><span class="mono text-stone text-xs">Official Nations</span></div>
+      <div class="bg-cream-200 border border-cream-300 rounded-sm py-4 text-center"><span class="serif text-matcha-600 text-2xl font-bold block">#1</span><span class="mono text-stone text-xs">Language Online</span></div>
+      <div class="bg-cream-200 border border-cream-300 rounded-sm py-4 text-center"><span class="serif text-matcha-600 text-2xl font-bold block">C1/C2</span><span class="mono text-stone text-xs">Highest Level</span></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-cream-100 border border-cream-300 rounded-sm p-5">
+        <div class="flex items-center gap-2 mb-3 pb-3 border-b border-cream-300">
+          <div class="w-2 h-2 rounded-full bg-matcha-500"></div>
+          <h4 class="serif text-matcha-800 font-bold">Core Grammar</h4>
+        </div>
+        <ul class="space-y-2">
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-24 shrink-0">Noun</span>Names of things: book, car, school</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-24 shrink-0">Verb</span>Actions: run, eat, study, think</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-24 shrink-0">Adjective</span>Describes nouns: big, happy, cold</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-24 shrink-0">Adverb</span>Modifies verbs: quickly, very, well</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-24 shrink-0">Pronoun</span>Replaces nouns: I, You, He, She</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-24 shrink-0">Preposition</span>Position: in, on, at, by, under</li>
+        </ul>
+      </div>
+      <div class="bg-cream-100 border border-cream-300 rounded-sm p-5">
+        <div class="flex items-center gap-2 mb-3 pb-3 border-b border-cream-300">
+          <div class="w-2 h-2 rounded-full bg-gold"></div>
+          <h4 class="serif text-matcha-800 font-bold">Essential Tenses</h4>
+        </div>
+        <ul class="space-y-2">
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-32 shrink-0">Simple Present</span>I eat breakfast every day</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-32 shrink-0">Simple Past</span>She went to school yesterday</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-32 shrink-0">Future (will)</span>They will travel tomorrow</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-32 shrink-0">Pres. Continuous</span>He is reading right now</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-32 shrink-0">Present Perfect</span>I have finished my work</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-32 shrink-0">Past Perfect</span>She had left before I came</li>
+        </ul>
+      </div>
+      <div class="bg-cream-100 border border-cream-300 rounded-sm p-5">
+        <div class="flex items-center gap-2 mb-3 pb-3 border-b border-cream-300">
+          <div class="w-2 h-2 rounded-full bg-rust"></div>
+          <h4 class="serif text-matcha-800 font-bold">The Four Skills</h4>
+        </div>
+        <ul class="space-y-2">
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-20 shrink-0">Listening</span>Understanding spoken English naturally</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-20 shrink-0">Speaking</span>Communicating your thoughts out loud</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-20 shrink-0">Reading</span>Comprehending written text fluently</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-20 shrink-0">Writing</span>Expressing ideas clearly on paper</li>
+        </ul>
+      </div>
+      <div class="bg-cream-100 border border-cream-300 rounded-sm p-5">
+        <div class="flex items-center gap-2 mb-3 pb-3 border-b border-cream-300">
+          <div class="w-2 h-2 rounded-full bg-matcha-400"></div>
+          <h4 class="serif text-matcha-800 font-bold">CEFR Levels</h4>
+        </div>
+        <ul class="space-y-2">
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-8 shrink-0">A1</span>Beginner — basic phrases only</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-8 shrink-0">A2</span>Elementary — simple conversations</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-8 shrink-0">B1</span>Intermediate — everyday topics</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-8 shrink-0">B2</span>Upper-Intermediate — complex ideas</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-8 shrink-0">C1</span>Advanced — near-native fluency</li>
+          <li class="flex gap-2 text-xs text-stone"><span class="text-matcha-700 font-medium w-8 shrink-0">C2</span>Mastery — native-level command</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════ TIPS ══════════════════════ -->
+<div id="tips" class="sec">
+  <div class="max-w-3xl mx-auto px-8 py-12">
+    <div class="flex items-end justify-between border-b border-cream-300 pb-5 mb-1">
+      <div>
+        <span class="mono text-matcha-500 text-xs tracking-widest uppercase block mb-2">Chapter 02</span>
+        <h2 class="serif text-matcha-800 text-4xl font-bold">Learning<br/>Tips</h2>
+      </div>
+      <p class="text-stone text-xs max-w-xs text-right leading-relaxed">Ten expert-backed strategies — each one a small ritual worth keeping daily.</p>
+    </div>
+    <div id="tips-render"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════ FIGURES ══════════════════════ -->
+<div id="figures" class="sec">
+  <div class="max-w-4xl mx-auto px-8 py-12">
+    <div class="flex items-end justify-between border-b border-cream-300 pb-5 mb-8">
+      <div>
+        <span class="mono text-matcha-500 text-xs tracking-widest uppercase block mb-2">Chapter 03</span>
+        <h2 class="serif text-matcha-800 text-4xl font-bold">Notable<br/>Figures</h2>
+      </div>
+      <p class="text-stone text-xs max-w-xs text-right leading-relaxed">People who prove that language is power — and English is opportunity.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-3" id="figures-render"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════ LEARN (TENSE MATERI) ══════════════════════ -->
+<div id="learn" class="sec">
+  <div class="max-w-4xl mx-auto px-8 py-12">
+    <div class="flex items-end justify-between border-b border-cream-300 pb-5 mb-6">
+      <div>
+        <span class="mono text-matcha-500 text-xs tracking-widest uppercase block mb-2">Chapter 04 — Baca dulu, baru main!</span>
+        <h2 class="serif text-matcha-800 text-4xl font-bold">Tense<br/>Lessons</h2>
+      </div>
+      <p class="text-stone text-xs max-w-xs text-right leading-relaxed">Pilih topik tense, pelajari rumus & contoh, lalu latihan soal per level.</p>
+    </div>
+
+    <!-- Topic tabs -->
+    <div class="flex gap-2 flex-wrap mb-6" id="learn-tabs">
+      <button class="t-tab act" onclick="setLearnTopic('sp',this)">Simple Present</button>
+      <button class="t-tab" onclick="setLearnTopic('pt',this)">Simple Past</button>
+      <button class="t-tab" onclick="setLearnTopic('fut',this)">Simple Future</button>
+      <button class="t-tab" onclick="setLearnTopic('pc',this)">Present Continuous</button>
+    </div>
+
+    <!-- Materi box -->
+    <div id="learn-materi" class="mb-6"></div>
+
+    <!-- Level & Quiz -->
+    <div class="bg-cream-100 border border-cream-300 rounded-sm p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="serif text-matcha-800 text-lg font-bold">Latihan Soal</h4>
+        <div class="flex gap-2" id="lvl-btns"></div>
+      </div>
+
+      <!-- progress bar -->
+      <div class="h-1 bg-cream-300 rounded-full mb-5">
+        <div id="lq-prog" class="h-full bg-matcha-400 rounded-full transition-all duration-500" style="width:0%"></div>
+      </div>
+
+      <div id="lq-area"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════ GAME ══════════════════════ -->
+<div id="game" class="sec">
+  <div class="max-w-2xl mx-auto px-6 py-12">
+    <div class="mb-6">
+      <span class="mono text-matcha-500 text-xs tracking-widest uppercase block mb-1">Chapter 05</span>
+      <h2 class="serif text-matcha-800 text-3xl font-bold">Test Yourself</h2>
+      <p class="text-stone text-xs mt-1">Mode game bebas — vocab, gambar, & sentence builder. Sudah baca materi? Gas!</p>
+    </div>
+    <div class="bg-cream-100 border border-cream-300 rounded-sm overflow-hidden">
+      <div class="bg-matcha-800 px-5 py-3 flex items-center justify-between gap-3">
+        <div class="flex gap-1.5">
+          <button class="g-tab act" onclick="switchMode('vocab',this)">Vocabulary</button>
+          <button class="g-tab"     onclick="switchMode('picture',this)">Picture</button>
+          <button class="g-tab"     onclick="switchMode('translate',this)">Sentence</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="g-lives" class="text-sm tracking-widest">❤️❤️❤️</span>
+          <span class="bg-gold text-matcha-900 mono text-xs px-3 py-1 rounded-sm font-medium">⭐ <span id="g-score">0</span></span>
+        </div>
+      </div>
+      <div class="h-0.5 bg-matcha-900">
+        <div id="g-prog" class="h-full bg-matcha-300 transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div class="p-6" id="g-play">
+        <div class="mono text-matcha-500 text-xs tracking-widest uppercase mb-1" id="g-mode-label">Multiple Choice</div>
+        <div id="g-emoji" class="hidden mb-2">
+          <div class="w-20 h-20 bg-matcha-100 border border-matcha-200 rounded-sm flex items-center justify-center text-5xl">
+            <span id="g-emoji-val"></span>
+          </div>
+        </div>
+        <p class="serif text-matcha-900 text-2xl font-bold leading-snug mb-6 min-h-14" id="g-question">Loading...</p>
+        <div class="grid grid-cols-2 gap-2 mb-4" id="g-opts"></div>
+        <div id="g-tl" class="hidden">
+          <p class="mono text-stone text-xs mb-1.5 tracking-wide">Your answer:</p>
+          <div id="g-placed" class="min-h-10 p-2 bg-cream-50 border border-cream-300 rounded-sm flex flex-wrap gap-1.5 mb-3 items-center"></div>
+          <p class="mono text-stone text-xs mb-1.5 tracking-wide">Available words:</p>
+          <div id="g-bank" class="min-h-10 p-2 bg-cream-200/60 border border-dashed border-cream-400 rounded-sm flex flex-wrap gap-1.5 mb-3 items-center"></div>
+          <button id="g-check-btn" onclick="doCheck()" class="w-full bg-matcha-300 text-matcha-900 text-sm font-medium py-2.5 rounded-sm hover:bg-matcha-400 transition-colors mono tracking-wide mb-1">Check Answer</button>
+        </div>
+        <p class="text-gold mono text-xs font-medium mb-2 h-4" id="g-streak"></p>
+        <div id="g-fb" class="hidden text-sm font-medium rounded-sm px-4 py-3 mb-3 border"></div>
+        <button id="g-next" onclick="nextQ()" class="hidden w-full bg-matcha-800 text-cream-100 text-sm font-medium py-3 rounded-sm hover:bg-matcha-700 transition-colors mono tracking-wide">Continue →</button>
+      </div>
+      <div id="g-over" class="hidden p-8 text-center">
+        <svg id="go-illo" width="80" height="80" viewBox="0 0 80 80" fill="none" class="mx-auto mb-4">
+          <circle cx="40" cy="40" r="34" fill="#daeacc" stroke="#6aa047" stroke-width="2"/>
+          <text x="40" y="48" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="30" fill="#2f4e1c" font-weight="700" id="go-icon-text">A</text>
+        </svg>
+        <h3 class="serif text-matcha-800 text-2xl font-bold mb-1" id="go-title">Well done!</h3>
+        <p class="mono text-stone text-xs mb-2">Final Score</p>
+        <div class="serif text-matcha-600 text-6xl font-bold leading-none mb-1" id="go-score">0</div>
+        <p class="mono text-stone text-xs mb-7" id="go-msg">Keep going!</p>
+        <button onclick="restartGame()" class="bg-matcha-800 text-cream-100 text-sm font-medium px-8 py-2.5 rounded-sm hover:bg-matcha-700 transition-colors mono tracking-wide">↺ Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════ JS ══════════════════════ -->
+<script>
+/* ── NAV ── */
+const PAGES = ['home','intro','tips','figures','learn','game'];
+function go(id) {
+  PAGES.forEach(p => {
+    document.getElementById(p).classList.toggle('on', p === id);
+    const b = document.getElementById('nb-'+p);
+    if (b) b.classList.toggle('act', p === id);
+  });
+  window.scrollTo(0,0);
+  if (id === 'game') initGame();
+  if (id === 'learn') initLearn();
+}
+
+/* ── TIPS ── */
+const TIPS = [
+  { tag:'Listening',   title:'Listen every single day — without pressure',         body:'Train your ears by immersing in English daily. Podcasts, music, films, series — all count. Start with English subtitles, not translated ones.',                                                         eg:'Try: BBC Learning English, TED Talks, or your favorite English-language playlist' },
+  { tag:'Vocabulary',  title:'Keep a vocabulary journal and revisit it weekly',     body:'Write at least 5 new words each day — with definition, example sentence, and a synonym. Your brain retains words that appear in multiple contexts.',                                                     eg:'Example: "Magnificent" = strikingly beautiful → "The view from the summit was magnificent"' },
+  { tag:'Speaking',    title:"Speak imperfectly — it's the only path forward",     body:'Native speakers value your courage to speak over grammatical perfection. Practice 5-minute solo monologues in front of a mirror. Narrate your day in English.',                                         eg:'Try: Describe your morning routine in English while getting ready — every single day' },
+  { tag:'Reading',     title:'Start with the easiest texts, not the hardest',       body:"Comics, children's news, short blog posts — all valid. Don't translate every word. Grasp meaning from context. Your reading speed increases naturally.",                                               eg:'Recommended: Breaking News English, BBC Simple English, English children\'s books' },
+  { tag:'Immersion',   title:'Make English your default digital environment',       body:'Switch your phone, laptop, and social media to English. Write to-do lists in English. Label things around your home. Full immersion is the fastest method ever proven.',                                eg:'Tip: Follow accounts about your hobbies — but only in English' },
+  { tag:'Goals',       title:'Set specific, time-bound goals — not vague wishes',   body:'"I want to be fluent" is not a goal. "In 3 months, I can hold a 5-minute conversation" is. Specific goals create urgency, direction, and the satisfaction of real milestones.',                      eg:'SMART: 30 min study/day · 10 new words/week · 1 episode of a series every night' },
+  { tag:'Community',   title:'Find a learning partner or a language community',     body:'Solo learning has a ceiling. Find a study partner, join an online community, or try language exchange — you teach Indonesian, they teach English.',                                                    eg:'Platforms: Tandem, HelloTalk, Speaky, or English-learning Discord servers' },
+  { tag:'Shadowing',   title:'Shadow native speakers — exact tone, exact rhythm',   body:'Listen to English audio, then repeat it — same intonation, same rhythm, same stress. This is the fastest known method for improving accent and spoken fluency.',                                      eg:'Try: Pause a TED Talk every 2 sentences, then repeat verbatim — same delivery' },
+  { tag:'Games',       title:'Turn every study session into a game',                body:'Gamification works. Points, streaks, and daily challenges make your brain crave progress. Celebrate every small win — the dopamine from "I got that right" is real.',                                 eg:"Play EnglishUp's daily mini games — vocab quiz, picture guessing, sentence building" },
+  { tag:'Consistency', title:'15 minutes daily beats 5 hours on Sundays',          body:'Consistency is the master key. Build a daily routine you can actually sustain — not a grind you\'ll abandon in a week. Language is a marathon. Show up every day, even briefly.',                   eg:'Tip: Set an alarm at the same time every day. After 21 days, it stops feeling like a choice' },
+];
+(function(){
+  const el = document.getElementById('tips-render');
+  TIPS.forEach((t, i) => {
+    el.innerHTML += `
+    <div class="grid grid-cols-[56px_1fr] gap-5 py-6 border-b border-cream-300 hover:pl-2 transition-all duration-200 last:border-0">
+      <div class="pt-1 text-center">
+        <span class="serif text-matcha-300 text-3xl font-bold leading-none block">${String(i+1).padStart(2,'0')}</span>
+        <span class="mono text-stone text-[10px] tracking-widest uppercase">${t.tag}</span>
+      </div>
+      <div>
+        <h4 class="serif text-matcha-800 text-lg font-bold mb-2">${t.title}</h4>
+        <p class="text-stone text-sm leading-relaxed mb-3">${t.body}</p>
+        <div class="border-l-2 border-matcha-400 pl-3 bg-cream-200/50 py-1">
+          <p class="text-matcha-700 text-xs leading-relaxed">💡 ${t.eg}</p>
+        </div>
+      </div>
+    </div>`;
+  });
+})();
+
+/* ── FIGURES ── */
+const FIGURES = [
+  { init:'WS',  name:'William Shakespeare',  years:'1564 – 1616',    role:'Playwright & Poet',
+    desc:'The most influential figure in the history of English. Shakespeare coined over 1,700 words still in everyday use — "bedroom", "generous", "lonely", "suspicious."',
+    quote:"\"All the world's a stage, and all the men and women merely players.\"" },
+  { init:'NW',  name:'Noah Webster',         years:'1758 – 1843',    role:'Lexicographer',
+    desc:'Webster dedicated his life to standardizing American English spelling and published his landmark dictionary in 1828 — the direct ancestor of every English dictionary still in use today.',
+    quote:'"Language is the expression of ideas; if people cannot preserve an identity of ideas, they cannot retain an identity of character."' },
+  { init:'MX',  name:'Malcolm X',            years:'1925 – 1965',    role:'Activist & Orator',
+    desc:"A living proof that language is self-made power. Malcolm X taught himself English in prison by copying the dictionary cover to cover. His rhetorical mastery made him one of the most powerful orators of the 20th century.",
+    quote:'"Without education, you\'re not going anywhere in this world."' },
+  { init:'JKR', name:'J.K. Rowling',         years:'1965 – present', role:'Author',
+    desc:'A single mother on welfare who wrote Harry Potter on café napkins. Her command of English created a world translated into 85 languages and sold over 500 million copies.',
+    quote:'"It is our choices that show what we truly are, far more than our abilities."' },
+  { init:'EM',  name:'Elon Musk',            years:'1971 – present', role:'Entrepreneur & Engineer',
+    desc:'Born in South Africa, English was not his native tongue. Yet his mastery of English communication has been central to building a global empire spanning Tesla, SpaceX, and beyond.',
+    quote:'"When something is important enough, you do it even if the odds are not in your favor."' },
+  { init:'BO',  name:'Barack Obama',         years:'1961 – present', role:'44th U.S. President',
+    desc:"Widely regarded as one of the greatest political orators in modern history. Obama's measured, empathetic, and precise use of English gave him global authority.",
+    quote:'"Change will not come if we wait for some other person or some other time."' },
+  { init:'DC',  name:'David Crystal',        years:'1941 – present', role:'Linguist & Author',
+    desc:'Author of over 100 books on the English language. Crystal made linguistics accessible to the general public and his work on the global spread of English remains the definitive popular reference.',
+    quote:'"Language is the most powerful instrument we have for creating the world we live in."' },
+  { init:'MY',  name:'Malala Yousafzai',     years:'1997 – present', role:'Education Activist',
+    desc:"The youngest Nobel Peace Prize laureate, who mastered English to advocate for girls' education on the world stage. Her 2013 UN speech became one of the most defining moments of her generation.",
+    quote:'"One child, one teacher, one book, one pen can change the world."' },
+];
+(function(){
+  const el = document.getElementById('figures-render');
+  FIGURES.forEach(f => {
+    el.innerHTML += `
+    <div class="bg-cream-100 border border-cream-300 rounded-sm p-5 hover:border-matcha-300 hover:-translate-y-0.5 transition-all duration-200">
+      <div class="flex gap-3 items-start mb-3">
+        <div class="w-12 h-12 shrink-0 rounded-sm bg-matcha-800 flex items-center justify-center serif text-cream-100 font-bold text-sm tracking-wide">${f.init}</div>
+        <div>
+          <h4 class="serif text-matcha-900 font-bold text-base leading-tight">${f.name}</h4>
+          <p class="mono text-stone text-[10px] tracking-wide">${f.years}</p>
+          <span class="inline-block mt-1 bg-cream-300 text-matcha-700 mono text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-sm">${f.role}</span>
+        </div>
+      </div>
+      <p class="text-stone text-xs leading-relaxed mb-3">${f.desc}</p>
+      <div class="bg-matcha-800 rounded-sm px-3 py-2.5">
+        <p class="serif text-matcha-300 text-xs italic leading-relaxed">${f.quote}</p>
+      </div>
+    </div>`;
+  });
+})();
+
+
+/* ══════════════════════════════════════════════
+   LEARN — TENSE MATERI + LATIHAN SOAL
+══════════════════════════════════════════════ */
+const TENSES = {
+  sp: {
+    name: 'Simple Present',
+    color: 'bg-matcha-100 border-matcha-300',
+    dot: 'bg-matcha-500',
+    penjelasan: 'Dipakai untuk kebiasaan, fakta umum, atau sesuatu yang terjadi secara rutin.',
+    rumus: [
+      { label: 'Positif',  formula: 'S + V1 (+ s/es untuk he/she/it)' },
+      { label: 'Negatif',  formula: 'S + do/does + not + V1' },
+      { label: 'Tanya',    formula: 'Do/Does + S + V1 + ?' },
+    ],
+    contoh: ['She eats rice every day.', 'They do not play football.', 'Does he study English?'],
+    keywords: ['always', 'usually', 'often', 'every day', 'sometimes', 'never'],
+  },
+  pt: {
+    name: 'Simple Past',
+    color: 'bg-amber-50 border-amber-200',
+    dot: 'bg-amber-500',
+    penjelasan: 'Dipakai untuk kejadian yang sudah selesai di masa lalu.',
+    rumus: [
+      { label: 'Positif', formula: 'S + V2' },
+      { label: 'Negatif', formula: 'S + did not + V1' },
+      { label: 'Tanya',   formula: 'Did + S + V1 + ?' },
+    ],
+    contoh: ['She visited her grandma yesterday.', 'They did not go to school.', 'Did he eat breakfast?'],
+    keywords: ['yesterday', 'last week', 'last year', 'ago', 'in 2020', 'this morning'],
+  },
+  fut: {
+    name: 'Simple Future',
+    color: 'bg-blue-50 border-blue-200',
+    dot: 'bg-blue-500',
+    penjelasan: 'Dipakai untuk rencana, prediksi, atau janji di masa depan.',
+    rumus: [
+      { label: 'Positif', formula: 'S + will + V1' },
+      { label: 'Negatif', formula: 'S + will not + V1' },
+      { label: 'Tanya',   formula: 'Will + S + V1 + ?' },
+    ],
+    contoh: ['She will study tomorrow.', 'They will not come to the party.', 'Will he help us?'],
+    keywords: ['tomorrow', 'next week', 'next year', 'soon', 'in the future', 'later'],
+  },
+  pc: {
+    name: 'Present Continuous',
+    color: 'bg-purple-50 border-purple-200',
+    dot: 'bg-purple-500',
+    penjelasan: 'Dipakai untuk sesuatu yang sedang terjadi sekarang atau sementara waktu.',
+    rumus: [
+      { label: 'Positif', formula: 'S + am/is/are + V-ing' },
+      { label: 'Negatif', formula: 'S + am/is/are + not + V-ing' },
+      { label: 'Tanya',   formula: 'Am/Is/Are + S + V-ing + ?' },
+    ],
+    contoh: ['She is reading a book now.', 'They are not playing outside.', 'Is he sleeping?'],
+    keywords: ['now', 'right now', 'at the moment', 'currently', 'look!', 'listen!'],
+  }
+};
+
+const LEARN_Q = {
+  sp: {
+    1: [
+      { type:'mc', q:'Pilih kalimat Simple Present yang benar:', opts:['She eat rice.','She eats rice.','She eating rice.','She ate rice.'], ans:1, hint:'He/she/it pakai +s/es' },
+      { type:'mc', q:'Mana yang benar?', opts:['I plays guitar.','He play guitar.','He plays guitar.','They plays guitar.'], ans:2, hint:'Subjek he/she/it → +s/es' },
+      { type:'fill', q:'They ___ (watch) TV every night.', ans:'watch', hint:'Subjek mereka (they) = tidak pakai +s' },
+      { type:'mc', q:'Kalimat negatif yang benar?', opts:['She not eat.','She does not eat.','She do not eats.','She doesn\'t eats.'], ans:1, hint:'He/she/it → does not + V1' },
+      { type:'fill', q:'___ he speak English? (Do/Does)', ans:'does', hint:'He/she/it → Does' },
+    ],
+    2: [
+      { type:'mc', q:'"Dia tidak suka kopi." Terjemahan yang benar:', opts:['He don\'t like coffee.','He doesn\'t likes coffee.','He doesn\'t like coffee.','He not like coffee.'], ans:2, hint:'doesn\'t + V1 (tanpa s)' },
+      { type:'fill', q:'My sister ___ (not/go) to school on Sunday.', ans:'does not go', hint:'does not + V1' },
+      { type:'mc', q:'Manakah kalimat tanya yang benar?', opts:['Do she study?','Does she studies?','Does she study?','Is she study?'], ans:2, hint:'Does + S + V1?' },
+      { type:'fill', q:'The cat ___ (sleep) a lot.', ans:'sleeps', hint:'The cat = it → +s' },
+      { type:'mc', q:'Identifikasi kesalahan: "They doesn\'t play football."', opts:['They → he','doesn\'t → don\'t','play → plays','football → footballs'], ans:1, hint:'They pakai do/don\'t' },
+    ],
+    3: [
+      { type:'fill', q:'She always ___ (arrive) early at school.', ans:'arrives', hint:'she → +s, arrive+s' },
+      { type:'fill', q:'Ubah ke kalimat tanya: "He likes pizza." → ___ he ___ pizza?', ans:'does like', hint:'Does + S + V1?' },
+      { type:'mc', q:'Pilih yang SALAH:', opts:['I don\'t eat meat.','She doesn\'t eat meat.','He doesn\'t eats meat.','They don\'t eat meat.'], ans:2, hint:'doesn\'t + V1 (tanpa s)' },
+      { type:'fill', q:'"___ they live in Jakarta?" → Isi dengan kata tanya yang tepat.', ans:'do', hint:'they/we/I/you → do' },
+      { type:'mc', q:'"Burung terbang." → Simple Present:', opts:['Birds fly.','Birds flies.','Birds flew.','Birds flying.'], ans:0, hint:'Birds (plural) = no +s' },
+    ]
+  },
+  pt: {
+    1: [
+      { type:'mc', q:'Pilih kalimat Simple Past yang benar:', opts:['She go yesterday.','She goes yesterday.','She went yesterday.','She goed yesterday.'], ans:2, hint:'go → went (irregular)' },
+      { type:'fill', q:'They ___ (play) football last Sunday.', ans:'played', hint:'play + ed untuk past' },
+      { type:'mc', q:'Kalimat negatif Simple Past:', opts:['She not went.','She didn\'t went.','She didn\'t go.','She doesn\'t go.'], ans:2, hint:'did not/didn\'t + V1' },
+      { type:'fill', q:'___ you study last night? (Do/Did)', ans:'did', hint:'Past tense → Did' },
+      { type:'mc', q:'"I eat" → Simple Past:', opts:['I eated.','I ate.','I ated.','I eats.'], ans:1, hint:'eat → ate (irregular)' },
+    ],
+    2: [
+      { type:'fill', q:'She ___ (not/come) to the party yesterday.', ans:'did not come', hint:'did not + V1' },
+      { type:'mc', q:'Terjemahan: "Apakah dia menelepon kamu kemarin?"', opts:['Does he call you?','Did he called you?','Did he call you?','He did call you?'], ans:2, hint:'Did + S + V1?' },
+      { type:'fill', q:'We ___ (visit) our grandma last week.', ans:'visited', hint:'visit + ed' },
+      { type:'mc', q:'Pilih yang BENAR:', opts:['They didn\'t went.','They didn\'t go.','They didn\'t goes.','They don\'t went.'], ans:1, hint:'didn\'t + V1 (base form)' },
+      { type:'fill', q:'"He bought a new bag." → Ubah jadi negatif: He ___ a new bag.', ans:'did not buy', hint:'did not + V1' },
+    ],
+    3: [
+      { type:'fill', q:'The students ___ (not/finish) the exam in time.', ans:'did not finish', hint:'did not + V1' },
+      { type:'mc', q:'Pilih yang SALAH:', opts:['They didn\'t went.','They didn\'t go.','I didn\'t eat.','She didn\'t come.'], ans:0, hint:'didn\'t + V1 bukan V2' },
+      { type:'fill', q:'Last year, my family ___ (take) a trip to Bali.', ans:'took', hint:'take → took (irregular)' },
+      { type:'mc', q:'"Did she studied?" salah karena:', opts:['Harusnya Does she studied?','Harusnya Did she study?','Harusnya Did she studies?','Sudah benar'], ans:1, hint:'Did + V1 bukan V2' },
+      { type:'fill', q:'I ___ (see) a beautiful rainbow this morning.', ans:'saw', hint:'see → saw (irregular)' },
+    ]
+  },
+  fut: {
+    1: [
+      { type:'mc', q:'Pilih kalimat Simple Future yang benar:', opts:['She will goes.','She will go.','She will going.','She wills go.'], ans:1, hint:'will + V1' },
+      { type:'fill', q:'They ___ (travel) to Surabaya next month.', ans:'will travel', hint:'will + V1' },
+      { type:'mc', q:'Kalimat negatif Future yang benar:', opts:['She will not go.','She won\'t goes.','She not will go.','She doesn\'t will go.'], ans:0, hint:'will not / won\'t + V1' },
+      { type:'fill', q:'___ he come to the meeting? (Will/Would)', ans:'will', hint:'Simple future pakai will' },
+      { type:'mc', q:'Singkatan dari "will not" adalah:', opts:['willn\'t','wont','won\'t','w\'not'], ans:2, hint:'will not = won\'t' },
+    ],
+    2: [
+      { type:'fill', q:'She ___ (not/attend) the event tomorrow.', ans:'will not attend', hint:'will not + V1' },
+      { type:'mc', q:'Terjemahan: "Apakah mereka akan menang?"', opts:['Do they win?','Will they win?','Will they wins?','Are they will win?'], ans:1, hint:'Will + S + V1?' },
+      { type:'fill', q:'I promise I ___ (help) you later.', ans:'will help', hint:'will + V1' },
+      { type:'mc', q:'Pilih yang BENAR:', opts:['He will comes.','He will came.','He will come.','He wills come.'], ans:2, hint:'will + V1 (selalu base form)' },
+      { type:'fill', q:'"She won\'t ___ (be) late."', ans:'be', hint:'won\'t + V1' },
+    ],
+    3: [
+      { type:'fill', q:'The weather ___ (probably/be) sunny tomorrow.', ans:'will probably be', hint:'will + probably + V1' },
+      { type:'mc', q:'Pilih yang SALAH:', opts:['I will study tonight.','They will not play.','She will is happy.','Will you join us?'], ans:2, hint:'will + V1 bukan will + be' },
+      { type:'fill', q:'"___ you be there?" → Isi dengan Will/Would (simple future)', ans:'will', hint:'Simple future = will' },
+      { type:'mc', q:'"He will returned home." → Perbaikannya:', opts:['He will returns home.','He will return home.','He wills return home.','He will returning home.'], ans:1, hint:'will + V1 (base form)' },
+      { type:'fill', q:'We ___ (not/give up) no matter what!', ans:'will not give up', hint:'will not + V1' },
+    ]
+  },
+  pc: {
+    1: [
+      { type:'mc', q:'Present Continuous yang benar:', opts:['She reading now.','She is read now.','She is reading now.','She are reading now.'], ans:2, hint:'is/am/are + V-ing' },
+      { type:'fill', q:'They ___ (play) basketball right now.', ans:'are playing', hint:'they → are + V-ing' },
+      { type:'mc', q:'Kalimat negatif yang benar:', opts:['She not reading.','She isn\'t reading.','She doesn\'t reading.','She aren\'t reading.'], ans:1, hint:'is/am/are + not + V-ing' },
+      { type:'fill', q:'___ he sleeping? (Is/Are)', ans:'is', hint:'he = is' },
+      { type:'mc', q:'"I am study" salah karena:', opts:['Harusnya I studying','Harusnya I am studying','Harusnya I is studying','Sudah benar'], ans:1, hint:'am + V-ing' },
+    ],
+    2: [
+      { type:'fill', q:'She ___ (not/listen) to music now.', ans:'is not listening', hint:'is not + V-ing' },
+      { type:'mc', q:'Terjemahan: "Apakah mereka sedang menari?"', opts:['Do they dancing?','Are they dancing?','Is they dancing?','They are dancing?'], ans:1, hint:'Are + they + V-ing?' },
+      { type:'fill', q:'The baby ___ (cry) loudly.', ans:'is crying', hint:'baby = it → is + V-ing' },
+      { type:'mc', q:'Pilih yang BENAR:', opts:['We is playing.','We are playing.','We am playing.','We playing.'], ans:1, hint:'we → are + V-ing' },
+      { type:'fill', q:'"What ___ you doing?" → Is/Are/Am', ans:'are', hint:'you → are' },
+    ],
+    3: [
+      { type:'fill', q:'The students ___ (work) on their project now.', ans:'are working', hint:'students (plural) → are + V-ing' },
+      { type:'mc', q:'Pilih yang SALAH:', opts:['I am eating.','She is running.','They is walking.','He is cooking.'], ans:2, hint:'They → are bukan is' },
+      { type:'fill', q:'"He ___ (not/pay) attention to the teacher."', ans:'is not paying', hint:'is not + V-ing' },
+      { type:'mc', q:'"She is singing" vs "She sings" → Pilih pernyataan benar:', opts:['Keduanya sama','Is singing = sedang; sings = kebiasaan','Is singing = kebiasaan; sings = sekarang','Keduanya salah'], ans:1, hint:'Continuous = sedang; Present = kebiasaan' },
+      { type:'fill', q:'Look! The cat ___ (chase) the mouse!', ans:'is chasing', hint:'is + V-ing (sedang terjadi)' },
+    ]
+  }
+};
+
+let lTopic = 'sp', lLevel = 1, lqi = 0, lAnswered = false, lScore = 0;
+// Track which levels are unlocked per topic: { sp:{1:true,2:false,3:false}, ... }
+const unlocked = {};
+['sp','pt','fut','pc'].forEach(t => { unlocked[t] = {1:true, 2:false, 3:false}; });
+
+function initLearn() { renderMateri(); renderLvlBtns(); renderLQ(); }
+
+function setLearnTopic(key, btn) {
+  lTopic = key; lLevel = 1; lqi = 0; lScore = 0;
+  document.querySelectorAll('.t-tab').forEach(t => t.classList.remove('act'));
+  btn.classList.add('act');
+  renderMateri(); renderLvlBtns(); renderLQ();
+}
+
+function renderLvlBtns() {
+  const wrap = document.getElementById('lvl-btns');
+  const labels = ['⭐ Level 1', '⭐⭐ Level 2', '⭐⭐⭐ Level 3'];
+  wrap.innerHTML = '';
+  [1,2,3].forEach(lvl => {
+    const isOpen = unlocked[lTopic][lvl];
+    const isActive = lvl === lLevel;
+    const btn = document.createElement('button');
+    btn.className = 'lvl-btn' + (isActive ? ' act' : '');
+    btn.textContent = (isOpen ? '' : '🔒 ') + labels[lvl-1];
+    btn.disabled = !isOpen;
+    btn.title = isOpen ? '' : 'Selesaikan level sebelumnya dengan nilai sempurna dulu!';
+    btn.onclick = () => {
+      if (!unlocked[lTopic][lvl]) return;
+      lLevel = lvl; lqi = 0; lScore = 0;
+      renderLvlBtns(); renderLQ();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function setLearnLvl(lvl, btn) {
+  if (!unlocked[lTopic][lvl]) return;
+  lLevel = lvl; lqi = 0; lScore = 0;
+  renderLvlBtns(); renderLQ();
+}
+
+function renderMateri() {
+  const t = TENSES[lTopic];
+  document.getElementById('learn-materi').innerHTML = `
+    <div class="border border-cream-300 rounded-sm overflow-hidden">
+      <div class="bg-matcha-800 px-6 py-4">
+        <span class="mono text-matcha-300 text-xs tracking-widest uppercase block mb-1">Materi</span>
+        <h3 class="serif text-cream-100 text-2xl font-bold">${t.name}</h3>
+        <p class="text-matcha-300 text-sm mt-1 font-light">${t.penjelasan}</p>
+      </div>
+      <div class="p-5 bg-cream-100 grid grid-cols-2 gap-4">
+        <div>
+          <p class="mono text-stone text-xs tracking-widest uppercase mb-3">Rumus</p>
+          <div class="space-y-2">
+            ${t.rumus.map(r => `
+              <div class="flex gap-3 items-start">
+                <span class="bg-matcha-700 text-matcha-200 mono text-[10px] px-2 py-0.5 rounded-sm shrink-0 mt-0.5">${r.label}</span>
+                <span class="mono text-matcha-800 text-xs leading-relaxed">${r.formula}</span>
+              </div>`).join('')}
+          </div>
+          <div class="mt-4">
+            <p class="mono text-stone text-xs tracking-widest uppercase mb-2">Time signals</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${t.keywords.map(k => `<span class="bg-cream-200 border border-cream-300 text-matcha-700 mono text-[10px] px-2 py-0.5 rounded-sm">${k}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="mono text-stone text-xs tracking-widest uppercase mb-3">Contoh kalimat</p>
+          <div class="space-y-2">
+            ${t.contoh.map(c => `
+              <div class="border-l-2 border-matcha-400 pl-3 bg-cream-200/50 py-1">
+                <p class="text-matcha-800 text-xs leading-relaxed font-medium">✅ ${c}</p>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderLQ() {
+  lAnswered = false;
+  const qs = LEARN_Q[lTopic][lLevel];
+  const q = qs[lqi];
+  const total = qs.length;
+  document.getElementById('lq-prog').style.width = (lqi / total * 100) + '%';
+
+  const lvlColors = { 1:'text-green-700 bg-green-50 border-green-200', 2:'text-amber-700 bg-amber-50 border-amber-200', 3:'text-red-700 bg-red-50 border-red-200' };
+  const lvlLabels = { 1:'⭐ Mudah', 2:'⭐⭐ Sedang', 3:'⭐⭐⭐ Susah' };
+
+  let html = `
+    <div class="flex items-center justify-between mb-4">
+      <span class="mono text-stone text-xs">Soal ${lqi+1} / ${total}</span>
+      <span class="mono text-xs px-2 py-0.5 rounded-sm border ${lvlColors[lLevel]}">${lvlLabels[lLevel]}</span>
+    </div>
+    <p class="serif text-matcha-900 text-lg font-bold mb-1 leading-snug">${q.q}</p>
+    <p class="text-stone text-xs mb-4">💡 ${q.hint}</p>`;
+
+  if (q.type === 'mc') {
+    html += `<div class="grid grid-cols-2 gap-2 mb-4">`;
+    q.opts.forEach((o, i) => {
+      html += `<button class="opt-btn" onclick="lqPick(${i})">${o}</button>`;
+    });
+    html += `</div>`;
+  } else {
+    html += `
+      <div class="flex gap-2 mb-4">
+        <input id="lq-fill" class="fill-inp" placeholder="Tulis jawaban kamu..." onkeydown="if(event.key==='Enter')lqSubmit()" />
+        <button onclick="lqSubmit()" class="bg-matcha-500 hover:bg-matcha-600 text-white text-sm font-medium px-4 rounded-sm transition-colors shrink-0">Cek</button>
+      </div>`;
+  }
+
+  html += `<div id="lq-fb" class="hidden text-sm font-medium rounded-sm px-4 py-3 mb-3 border"></div>`;
+  html += `<button id="lq-next" onclick="lqNext()" class="hidden w-full bg-matcha-800 text-cream-100 text-sm font-medium py-3 rounded-sm hover:bg-matcha-700 transition-colors mono tracking-wide">Soal berikutnya →</button>`;
+
+  document.getElementById('lq-area').innerHTML = html;
+}
+
+function lqPick(chosen) {
+  if (lAnswered) return;
+  lAnswered = true;
+  const q = LEARN_Q[lTopic][lLevel][lqi];
+  document.querySelectorAll('#lq-area .opt-btn').forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === chosen && chosen !== q.ans) b.classList.add('wrong');
+  });
+  const ok = chosen === q.ans;
+  if (ok) lScore += lLevel * 10;
+  showLQFb(ok, ok ? `✅ Benar! +${lLevel*10} poin` : `❌ Jawaban benar: ${q.opts[q.ans]}`);
+  document.getElementById('lq-next').classList.remove('hidden');
+}
+
+function lqSubmit() {
+  if (lAnswered) return;
+  const q = LEARN_Q[lTopic][lLevel][lqi];
+  const val = document.getElementById('lq-fill').value.trim().toLowerCase();
+  const ok = val === q.ans.toLowerCase();
+  lAnswered = true;
+  document.getElementById('lq-fill').disabled = true;
+  if (ok) lScore += lLevel * 10;
+  showLQFb(ok, ok ? `✅ Benar! +${lLevel*10} poin` : `❌ Jawaban benar: ${q.ans}`);
+  document.getElementById('lq-next').classList.remove('hidden');
+}
+
+function showLQFb(ok, msg) {
+  const fb = document.getElementById('lq-fb');
+  fb.textContent = msg;
+  fb.className = ok
+    ? 'text-sm font-medium rounded-sm px-4 py-3 mb-3 border bg-matcha-100 border-matcha-300 text-matcha-800'
+    : 'text-sm font-medium rounded-sm px-4 py-3 mb-3 border bg-cream-200 border-orange-300 text-rust';
+  fb.classList.remove('hidden');
+}
+
+function lqNext() {
+  const qs = LEARN_Q[lTopic][lLevel];
+  lqi++;
+  if (lqi >= qs.length) {
+    const maxScore = qs.length * lLevel * 10;
+    const pct = lScore / maxScore;
+    const perfect = lScore === maxScore;
+
+    // Unlock next level only on perfect score
+    if (perfect && lLevel < 3) {
+      unlocked[lTopic][lLevel + 1] = true;
+    }
+
+    const star   = perfect ? '⭐⭐⭐' : pct >= 0.5 ? '⭐⭐' : '⭐';
+    const msg    = perfect
+      ? (lLevel < 3 ? '🎉 Nilai sempurna! Level berikutnya terbuka!' : '🏆 Luar biasa! Kamu kuasai semua level!')
+      : pct >= 0.5
+        ? '👍 Bagus! Tapi belum sempurna. Ulangi untuk buka level berikutnya.'
+        : '📖 Semangat! Pelajari materinya lagi dan coba ulang.';
+
+    const nextLvlBtn = (perfect && lLevel < 3)
+      ? `<button onclick="lLevel=${lLevel+1};lqi=0;lScore=0;renderLvlBtns();renderLQ();"
+           class="bg-gold text-matcha-900 text-sm font-medium px-5 py-2 rounded-sm hover:bg-amber-400 transition-colors mono">
+           Level ${lLevel+1} →
+         </button>`
+      : '';
+
+    document.getElementById('lq-area').innerHTML = `
+      <div class="text-center py-6">
+        <div class="text-4xl mb-3">${star}</div>
+        <div class="serif text-matcha-700 text-4xl font-bold">${lScore}</div>
+        <p class="mono text-stone text-xs mt-1 mb-2">dari ${maxScore} poin</p>
+        <p class="serif text-matcha-800 text-base font-medium mb-5 px-4">${msg}</p>
+        ${!perfect ? `
+          <div class="bg-amber-50 border border-amber-200 rounded-sm px-4 py-3 mb-4 text-xs text-amber-800 mono">
+            ⚠️ Kamu harus raih nilai sempurna (${maxScore}/${maxScore}) untuk membuka Level ${lLevel < 3 ? lLevel+1 : lLevel}.
+          </div>` : ''}
+        <div class="flex gap-2 justify-center flex-wrap">
+          <button onclick="lqi=0;lScore=0;renderLQ()" class="bg-matcha-100 border border-matcha-300 text-matcha-800 text-sm font-medium px-5 py-2 rounded-sm hover:bg-matcha-200 transition-colors mono">↺ Ulangi Level ${lLevel}</button>
+          ${nextLvlBtn}
+          <button onclick="go('game')" class="bg-matcha-800 text-cream-100 text-sm font-medium px-5 py-2 rounded-sm hover:bg-matcha-700 transition-colors mono">Ke Game →</button>
+        </div>
+      </div>`;
+    document.getElementById('lq-prog').style.width = '100%';
+    renderLvlBtns();
+    return;
+  }
+  renderLQ();
+}
+
+
+/* ══════════════════════════════════════════════
+   GAME — ORIGINAL QUIZ MODES
+   Soal dikocok setiap kali halaman dibuka
+══════════════════════════════════════════════ */
+const shuffle = a => [...a].sort(() => Math.random() - .5);
+
+const VOCAB_POOL = [
+  {q:'What does "Ambiguous" mean?',                         o:['Perfectly clear','Having double meaning','Simple and plain','Very brave'],           a:1},
+  {q:'What does "Perseverance" mean?',                      o:['Laziness','Carelessness','Steady persistence','Arrogance'],                          a:2},
+  {q:'Which sentence is grammatically correct?',            o:['She go to school every day','She goes to school every day','She going to school','She goed to school every day'], a:1},
+  {q:'What does "Eloquent" mean?',                          o:['Shy and quiet','Fluent and persuasive in speech','Rude and loud','Confusing'],        a:1},
+  {q:'What is the opposite (antonym) of "Ancient"?',        o:['Old','Historical','Modern','Vintage'],                                               a:2},
+  {q:'What does "Deteriorate" mean?',                       o:['To improve rapidly','To decline or worsen','To grow steadily','To remain stable'],   a:1},
+  {q:'A synonym for "Happy" is...',                         o:['Sad','Angry','Joyful','Bored'],                                                      a:2},
+  {q:'"I haven\'t seen her in ages" means...',              o:['I\'ve never seen her','It\'s been a long time since I saw her','I saw her today','She is very old'], a:1},
+  {q:'"Nevertheless" is closest in meaning to...',          o:['As a result','However / Despite that','For example','Therefore'],                    a:1},
+  {q:'What does "Meticulous" mean?',                        o:['Careless and hasty','Giving careful attention to detail','Very fast','Very large'],   a:1},
+  {q:'A synonym for "Brave" is...',                         o:['Timid','Courageous','Lazy','Reckless'],                                              a:1},
+  {q:'What does "Abundant" mean?',                          o:['Scarce','Plentiful','Tiny','Hidden'],                                                a:1},
+  {q:'"Benevolent" is closest in meaning to...',            o:['Cruel','Greedy','Kind and generous','Strict'],                                       a:2},
+  {q:'What is the antonym of "Expand"?',                    o:['Grow','Stretch','Shrink','Open'],                                                    a:2},
+  {q:'What does "Diligent" mean?',                          o:['Lazy','Careless','Hardworking and careful','Clever'],                                a:2},
+  {q:'Choose the correct sentence:',                        o:['He don\'t study.','He doesn\'t studies.','He doesn\'t study.','He not study.'],     a:2},
+  {q:'"Vivid" is closest in meaning to...',                 o:['Dull','Bright and clear','Old','Quiet'],                                             a:1},
+  {q:'What does "Optimistic" mean?',                        o:['Negative and gloomy','Hopeful and positive','Confused','Angry'],                     a:1},
+];
+
+const PIC_POOL = [
+  {e:'📖', q:'What object is shown?',             o:['Newspaper','Book','Magazine','Notebook'],             a:1},
+  {e:'✏️', q:'What is this tool used for?',       o:['Cutting','Erasing','Writing / Drawing','Measuring'],  a:2},
+  {e:'🏫', q:'What building is this?',            o:['Hospital','Library','School','Office'],                a:2},
+  {e:'🔤', q:'What does this symbol represent?',  o:['Numbers','Alphabet / Letters','Music notes','Math symbols'], a:1},
+  {e:'🎓', q:'What does this represent?',         o:['Wedding','Graduation / Academic achievement','Birthday','Job interview'], a:1},
+  {e:'📝', q:'What activity is shown?',           o:['Drawing','Reading','Writing / Note-taking','Printing'],a:2},
+  {e:'🗣️', q:'What skill does this represent?',  o:['Listening','Reading','Writing','Speaking'],            a:3},
+  {e:'📚', q:'What are these objects?',           o:['Newspapers','Magazines','Books','Folders'],           a:2},
+  {e:'🖊️', q:'What is this?',                    o:['Pencil','Marker','Pen','Brush'],                      a:2},
+  {e:'🌍', q:'What does this represent?',         o:['The Moon','A Planet','The Earth / World','A Map'],   a:2},
+  {e:'🧠', q:'What body part is shown?',          o:['Heart','Lungs','Brain','Stomach'],                    a:2},
+  {e:'💬', q:'What does this represent?',         o:['Email','Chat / Conversation','Music','Reading'],      a:1},
+  {e:'🏆', q:'What does this symbolize?',         o:['Failure','Participation','Victory / Achievement','Effort'], a:2},
+  {e:'🔍', q:'What activity does this represent?',o:['Writing','Listening','Searching / Researching','Drawing'], a:2},
+];
+
+const TL_POOL = [
+  {q:'Build: "I / like / reading / books"',                  w:['I','like','reading','books'],                  a:'I like reading books'},
+  {q:'Build: "She / studies / English / every / day"',       w:['She','studies','English','every','day'],        a:'She studies English every day'},
+  {q:'Build: "They / are / learning / new / words"',         w:['They','are','learning','new','words'],          a:'They are learning new words'},
+  {q:'Build: "I / will / practice / speaking"',              w:['I','will','practice','speaking'],               a:'I will practice speaking'},
+  {q:'Build: "The / teacher / speaks / clearly"',            w:['The','teacher','speaks','clearly'],             a:'The teacher speaks clearly'},
+  {q:'Build: "She / did / not / come / yesterday"',          w:['She','did','not','come','yesterday'],           a:'She did not come yesterday'},
+  {q:'Build: "We / are / going / to / school"',              w:['We','are','going','to','school'],               a:'We are going to school'},
+  {q:'Build: "He / will / not / forget / this"',             w:['He','will','not','forget','this'],              a:'He will not forget this'},
+  {q:'Build: "Do / you / speak / English"',                  w:['Do','you','speak','English'],                   a:'Do you speak English'},
+  {q:'Build: "I / am / studying / right / now"',             w:['I','am','studying','right','now'],              a:'I am studying right now'},
+];
+
+// Shuffle all pools once at page load — game picks top 8 from shuffled lists
+let VOCAB_Q = shuffle(VOCAB_POOL).slice(0, 8);
+let PIC_Q   = shuffle(PIC_POOL).slice(0, 8);
+let TL_Q    = shuffle(TL_POOL).slice(0, 5);
+
+let mode='vocab', qs=[], qi=0, score=0, lives=3, streak=0, answered=false, placed=[], wm=[];
+
+function switchMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.g-tab').forEach(t => t.classList.remove('act'));
+  btn.classList.add('act');
+  restartGame();
+}
+
+function initGame() {
+  score=0; lives=3; streak=0; qi=0; answered=false;
+  document.getElementById('g-score').textContent = '0';
+  document.getElementById('g-lives').textContent = '❤️❤️❤️';
+  document.getElementById('g-prog').style.width = '0%';
+  document.getElementById('g-streak').textContent = '';
+  document.getElementById('g-over').classList.add('hidden');
+  document.getElementById('g-play').style.display = 'block';
+  // Re-shuffle pool every restart so questions feel fresh
+  if (mode === 'vocab')        qs = shuffle(VOCAB_POOL).slice(0, 8);
+  else if (mode === 'picture') qs = shuffle(PIC_POOL).slice(0, 8);
+  else                         qs = shuffle(TL_POOL).slice(0, 5);
+  renderGQ();
+}
+
+function renderGQ() {
+  answered = false;
+  const q = qs[qi];
+  document.getElementById('g-prog').style.width = (qi / qs.length * 100) + '%';
+  document.getElementById('g-fb').classList.add('hidden');
+  document.getElementById('g-next').classList.add('hidden');
+
+  if (mode === 'translate') {
+    document.getElementById('g-opts').style.display = 'none';
+    document.getElementById('g-tl').classList.remove('hidden');
+    document.getElementById('g-emoji').classList.add('hidden');
+    document.getElementById('g-mode-label').textContent = 'Sentence Builder';
+    document.getElementById('g-question').textContent = q.q;
+    document.getElementById('g-check-btn').style.display = 'block';
+    document.getElementById('g-check-btn').disabled = false;
+    initTL(q);
+  } else {
+    document.getElementById('g-opts').style.display = 'grid';
+    document.getElementById('g-tl').classList.add('hidden');
+    if (mode === 'picture') {
+      document.getElementById('g-emoji').classList.remove('hidden');
+      document.getElementById('g-emoji-val').textContent = q.e;
+      document.getElementById('g-mode-label').textContent = 'Picture Guessing';
+    } else {
+      document.getElementById('g-emoji').classList.add('hidden');
+      document.getElementById('g-mode-label').textContent = 'Multiple Choice';
+    }
+    document.getElementById('g-question').textContent = q.q;
+    const area = document.getElementById('g-opts');
+    area.innerHTML = '';
+    q.o.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn'; b.textContent = o;
+      b.onclick = () => gPick(i, q.a, b);
+      area.appendChild(b);
+    });
+  }
+}
+
+function gPick(chosen, correct, btn) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  document.querySelectorAll('#g-opts .opt-btn')[correct].classList.add('correct');
+  if (chosen === correct) {
+    streak++;
+    const pts = streak >= 3 ? 20 : 10;
+    score += pts;
+    document.getElementById('g-score').textContent = score;
+    showGFB(true, streak >= 3 ? `🔥 ${streak}× Streak! +${pts} pts` : '✓ Correct! +10 pts');
+  } else {
+    btn.classList.add('wrong');
+    streak = 0; lives--;
+    updateLives();
+    showGFB(false, '✗ Not quite. Answer: ' + qs[qi].o[correct]);
+    if (lives <= 0) { setTimeout(endGame, 1100); return; }
+  }
+  updateStreak();
+  document.getElementById('g-next').classList.remove('hidden');
+}
+
+function initTL(q) {
+  placed = []; wm = shuffle(q.w).map((w, i) => ({ w, i, used: false }));
+  document.getElementById('g-placed').innerHTML = '';
+  const bank = document.getElementById('g-bank');
+  bank.innerHTML = '';
+  wm.forEach((m, i) => {
+    const c = document.createElement('span');
+    c.className = 'chip'; c.textContent = m.w; c.dataset.i = i;
+    c.onclick = () => placeWord(c, i);
+    bank.appendChild(c);
+  });
+}
+
+function placeWord(chip, idx) {
+  if (wm[idx].used) return;
+  wm[idx].used = true; chip.classList.add('ghost');
+  placed.push(idx);
+  const area = document.getElementById('g-placed');
+  const p = document.createElement('span');
+  p.className = 'chip placed'; p.textContent = wm[idx].w;
+  p.onclick = () => {
+    placed = placed.filter(x => x !== idx);
+    wm[idx].used = false;
+    document.querySelector(`[data-i="${idx}"]`).classList.remove('ghost');
+    p.remove();
+  };
+  area.appendChild(p);
+}
+
+function doCheck() {
+  if (answered) return;
+  const q = qs[qi];
+  const ans = placed.map(i => wm[i].w).join(' ');
+  answered = true;
+  document.getElementById('g-check-btn').disabled = true;
+  document.getElementById('g-next').classList.remove('hidden');
+  if (ans.toLowerCase() === q.a.toLowerCase()) {
+    streak++;
+    score += streak >= 3 ? 25 : 15;
+    document.getElementById('g-score').textContent = score;
+    showGFB(true, '✓ Perfect sentence! +15 pts');
+  } else {
+    streak = 0; lives--;
+    updateLives();
+    showGFB(false, `✗ Not quite. Answer: "${q.a}"`);
+    if (lives <= 0) { setTimeout(endGame, 1100); return; }
+  }
+  updateStreak();
+}
+
+function showGFB(ok, msg) {
+  const fb = document.getElementById('g-fb');
+  fb.textContent = msg;
+  fb.className = ok
+    ? 'text-sm font-medium rounded-sm px-4 py-3 mb-3 border bg-matcha-100 border-matcha-300 text-matcha-800'
+    : 'text-sm font-medium rounded-sm px-4 py-3 mb-3 border bg-cream-200 border-rust/40 text-rust';
+  fb.classList.remove('hidden');
+}
+
+function updateLives() {
+  const m = ['','❤️','❤️❤️','❤️❤️❤️'];
+  document.getElementById('g-lives').textContent = m[Math.max(0, lives)];
+}
+
+function updateStreak() {
+  const s = document.getElementById('g-streak');
+  s.textContent = streak >= 3 ? `🔥 ${streak}× streak — on fire!` : streak >= 2 ? `✨ ${streak} in a row!` : '';
+}
+
+function nextQ() {
+  qi++;
+  if (qi >= qs.length) { endGame(); return; }
+  renderGQ();
+}
+
+function endGame() {
+  document.getElementById('g-play').style.display = 'none';
+  document.getElementById('g-over').classList.remove('hidden');
+  document.getElementById('go-score').textContent = score;
+  let title, icon, msg;
+  if      (score >= 120) { title = 'Outstanding!';    icon = 'A+'; msg = "You're a true English master."; }
+  else if (score >= 80)  { title = 'Excellent work!'; icon = 'A';  msg = 'Almost perfect — keep it up.'; }
+  else if (score >= 50)  { title = 'Good effort!';    icon = 'B';  msg = 'Solid progress. Practice makes perfect.'; }
+  else                   { title = 'Keep going!';     icon = 'C';  msg = 'Every attempt teaches you something.'; }
+  document.getElementById('go-title').textContent     = title;
+  document.getElementById('go-icon-text').textContent = icon;
+  document.getElementById('go-msg').textContent       = msg;
+}
+
+function restartGame() { initGame(); }
+initGame();
+</script>
+</body>
+</html>
